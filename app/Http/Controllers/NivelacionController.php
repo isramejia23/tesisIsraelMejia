@@ -202,16 +202,17 @@ class NivelacionController extends Controller
         $sugerenciasAceptadas = [];
         $tareasYaMovidas      = [];
 
-        // Aceptar solo sugerencias de la IA que no sobrecarguen al destino
+        // Aceptar sugerencias de la IA solo si no superan el promedio en el receptor.
+        // Las que lo superan se descartan para que el greedy las distribuya equitativamente.
         foreach ($sugerenciasIa as $s) {
             $nuevaCarga = ($cargaSim[$s['asesor_destino_id']] ?? 0) + $s['puntos'];
-            if ($nuevaCarga <= $umbral) {
+            if ($nuevaCarga <= $promedio) {
                 $cargaSim[$s['asesor_origen_id']]  -= $s['puntos'];
                 $cargaSim[$s['asesor_destino_id']] += $s['puntos'];
                 $sugerenciasAceptadas[] = $s;
                 $tareasYaMovidas[]      = $s['tarea_id'];
             }
-            // Si sobrepasa el umbral, se descarta: el greedy la reasignará
+            // Si supera el promedio, el greedy la reasignará respetando la capacidad de cada uno
         }
 
         // Detectar asesores sobre el promedio DESPUÉS de las sugerencias de la IA
